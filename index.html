@@ -146,9 +146,9 @@ details a,.fine a{color:var(--dim)}
   <div><span class="chip" id="srcChip">Randomness: checking</span></div>
   <details>
     <summary>Quantum source</summary>
-    <p>With a free key from the <a href="https://quantumnumbers.anu.edu.au">ANU Quantum Numbers</a> service, each split uses numbers measured from vacuum fluctuations in a lab in Canberra. Without one, it falls back to your phone's own random generator and says so.</p>
-    <input id="key" type="password" autocomplete="off" placeholder="Paste ANU API key">
-    <p>Saved on this device only.</p>
+    <p>Each split uses numbers measured from vacuum fluctuations at the <a href="https://quantumnumbers.anu.edu.au">ANU Quantum Numbers</a> lab in Canberra. If the lab can't be reached, it falls back to your phone's own random generator and says so on the ticket.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="Optional: your own ANU key">
+    <p>A key is built in. Add your own to use it instead.</p>
   </details>
   <p class="fine">Forecast data from <a href="https://open-meteo.com">Open-Meteo</a>. The odds are real. Your branch is chance.<br>Leaving the ropes? Read the real <a href="https://avalanche.ca">avalanche bulletin</a>.</p>
 </section>
@@ -254,13 +254,14 @@ function drawWx(){
 }
 
 /* ---------- quantum ---------- */
+const BUILTIN='r1z1idSK5TZeSvJT7OCm4Tw81Nmx2WG6BgMwKCsj';
 const keyIn=$('key');keyIn.value=store('snoracle.key')||'';
-keyIn.addEventListener('input',()=>{store('snoracle.key',keyIn.value.trim());setChip(keyIn.value.trim()?'Quantum key saved':'Local randomness',!!keyIn.value.trim())});
+keyIn.addEventListener('input',()=>{store('snoracle.key',keyIn.value.trim());setChip('ANU quantum',true)});
 function setChip(t,q){const c=$('srcChip');c.textContent='Randomness: '+t;c.className='chip'+(q?' q':'')}
-setChip(keyIn.value?'Quantum key saved':'Local randomness',!!keyIn.value);
+setChip('ANU quantum',true);
 
 async function draw(){
-  const k=keyIn.value.trim();
+  const k=keyIn.value.trim()||BUILTIN;
   if(k){
     try{
       const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
