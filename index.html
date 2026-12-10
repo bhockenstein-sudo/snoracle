@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Sn'Oracle</title>
+<meta name="claude:search" content="The Sn'Oracle is a snowboarding oracle for local mountains. It reads the mountain forecast for overnight snow, rain, freezing level and wind, turns it into good-day odds, then uses a quantum random number to split the universe and report whether you went riding and how it turned out. A snow globe you shake, like Universe Splitter for powder days.">
+<meta name="description" content="A powder-day oracle. It reads the real mountain forecast, sets the odds, then splits the universe with a quantum random number to report how your day already went.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1a2e;--bg2:#12294a;--ink:#f2f6fb;--dim:#9fb3cc;--acc:#ff6a2b;--good:#7fe0b4;--bad:#ff9b9b;--paper:#f4f1ea;--line:#2c4670}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 18px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top h1{font-size:clamp(30px,8vw,40px)}
+.date{color:var(--dim);font-size:14px;white-space:nowrap}
+.sub{color:var(--dim);margin:6px 0 14px;font-size:15px}
+.pick{display:flex;gap:10px;align-items:center}
+.pick label{font-size:14px;color:var(--dim);white-space:nowrap}
+select,input{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#0e2140;color:var(--ink);padding:8px 12px;font-size:16px}
+
+.wx{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(10,24,48,.6)}
+.wx h3{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.cell b{display:block;font-size:20px;font-weight:700;white-space:nowrap}
+.cell span{font-size:13px;color:var(--dim)}
+.odds{display:flex;align-items:center;gap:10px;margin-top:12px}
+.bar{flex:1;height:10px;border-radius:6px;background:#1b3358;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ffc06b);transition:width .8s}
+.odds strong{white-space:nowrap;font-size:15px}
+.wxmsg{font-size:14px;color:var(--dim)}
+
+.globeWrap{display:grid;place-items:center;margin:16px 0 4px}
+.globe{width:min(66vw,260px);aspect-ratio:1/1.08;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;outline-offset:6px}
+.globe:focus-visible{outline:3px solid var(--acc)}
+.globe svg{width:100%;height:100%;display:block;overflow:visible}
+.globe.shake{animation:shake .14s ease-in-out infinite}
+@keyframes shake{25%{transform:rotate(-5deg) translate(-4px,2px)}75%{transform:rotate(5deg) translate(4px,-2px)}}
+.flake{animation:drift 4s linear infinite}
+.globe.shake .flake{animation-duration:.6s}
+@keyframes drift{0%{transform:translateY(-10px);opacity:0}15%{opacity:1}100%{transform:translateY(120px);opacity:0}}
+.hint{color:var(--dim);font-size:14px;text-align:center;min-height:22px;margin:6px 0 0}
+
+.ticket{display:none;background:var(--paper);color:#152033;border-radius:14px;margin-top:14px;box-shadow:0 18px 40px rgba(0,0,0,.4);overflow:hidden}
+.ticket.on{display:block;animation:print .5s ease-out}
+@keyframes print{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.tHead{background:#152033;color:var(--paper);padding:10px 18px;display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}
+.tHead b{color:var(--acc)}
+.tBody{padding:18px 18px 8px}
+.stamp{display:inline-block;font-family:"Archivo Black",Impact,sans-serif;font-size:14px;padding:4px 10px;border:2px solid currentColor;border-radius:6px;transform:rotate(-3deg);margin-bottom:10px}
+.stamp.went{color:#0f7a4f}.stamp.stayed{color:#b42318}
+.ticket h2{font-size:clamp(28px,8vw,36px);margin-bottom:10px}
+.story{margin:0 0 14px}
+.stats{list-style:none;margin:0;padding:0;border-top:1px dashed #b8b2a6}
+.stats li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #b8b2a6;font-size:15px}
+.stats li span:last-child{font-weight:700;text-align:right;white-space:nowrap}
+.perf{height:14px;background:radial-gradient(circle at 7px 0,transparent 6px,var(--paper) 6.5px) 0 0/14px 14px repeat-x;background-color:#152033}
+.tFoot{padding:10px 18px 16px;font-size:13px;color:#5b6475}
+
+.ctrls{display:grid;gap:10px;margin-top:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1 1 140px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;padding:10px 14px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#1a0a02}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn[hidden]{display:none}
+details{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:6px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{font-size:14px;color:var(--dim);margin:8px 0}
+details a,.fine a{color:var(--dim)}
+.chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.chip.q{color:var(--good);border-color:var(--good)}
+.fine{color:#7e93ad;font-size:13px;margin-top:22px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;z-index:5;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<header>
+  <div class="top"><h1>The Sn'Oracle</h1><span class="date" id="dateLbl"></span></div>
+  <p class="sub">Real forecast sets the odds. A quantum split picks your branch.</p>
+  <div class="pick"><label for="mtn">Mountain</label><select id="mtn"></select></div>
+</header>
+
+<section class="wx" id="wx" aria-live="polite">
+  <h3 id="wxTitle">Reading the forecast</h3>
+  <div class="grid" id="wxGrid"></div>
+  <div class="odds"><div class="bar"><i id="oddsBar"></i></div><strong id="oddsTxt">Good-day odds ...</strong></div>
+  <p class="wxmsg" id="wxMsg" hidden></p>
+</section>
+
+<section class="globeWrap">
+  <button class="globe" id="globe" aria-label="Shake the snow globe to split the universe">
+    <svg viewBox="0 0 300 324">
+      <defs>
+        <radialGradient id="glass" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#3d6aa3"/><stop offset=".6" stop-color="#16305a"/><stop offset="1" stop-color="#0a1830"/></radialGradient>
+        <linearGradient id="base" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8a55"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+        <linearGradient id="mt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfe0f2"/><stop offset="1" stop-color="#6d8db3"/></linearGradient>
+        <clipPath id="clip"><circle cx="150" cy="140" r="128"/></clipPath>
+      </defs>
+      <ellipse cx="150" cy="306" rx="118" ry="12" fill="#000" opacity=".35"/>
+      <circle cx="150" cy="140" r="128" fill="url(#glass)"/>
+      <g clip-path="url(#clip)">
+        <circle cx="210" cy="78" r="16" fill="#f4f1ea" opacity=".9"/>
+        <path d="M0 230 L70 130 L104 168 L150 92 L200 160 L232 128 L300 220 L300 300 L0 300Z" fill="url(#mt)"/>
+        <path d="M150 92 L132 122 L145 116 L152 130 L162 114 L170 122Z" fill="#fff"/>
+        <path d="M0 250 Q80 214 150 236 T300 232 L300 300 L0 300Z" fill="#e8f0f8"/>
+        <g fill="#16305a"><path d="M40 250 l10 -26 l10 26z"/><path d="M58 254 l8 -20 l8 20z"/><path d="M236 248 l10 -28 l10 28z"/><path d="M254 252 l7 -18 l7 18z"/></g>
+        <path d="M118 210 q18 8 30 24" stroke="#ff6a2b" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 5"/>
+        <g id="flakes" fill="#fff"></g>
+      </g>
+      <ellipse cx="108" cy="80" rx="34" ry="18" fill="#fff" opacity=".12" transform="rotate(-30 108 80)"/>
+      <circle cx="150" cy="140" r="128" fill="none" stroke="#9fc3ea" stroke-opacity=".5" stroke-width="2"/>
+      <path d="M44 236 Q150 300 256 236 L272 292 Q150 330 28 292Z" fill="url(#base)"/>
+      <text x="150" y="294" text-anchor="middle" font-family="Archivo Black, Impact, sans-serif" font-size="15" fill="#fff4ec" letter-spacing="1">SN'ORACLE</text>
+    </svg>
+  </button>
+  <p class="hint" id="hint">Tap the globe to split the universe</p>
+</section>
+
+<article class="ticket" id="ticket" aria-live="polite">
+  <div class="tHead"><span>Dispatch from <b id="tWhen">tonight</b></span><span id="tMtn"></span></div>
+  <div class="tBody">
+    <span class="stamp" id="stamp"></span>
+    <h2 id="head"></h2>
+    <p class="story" id="story"></p>
+    <ul class="stats" id="stats"></ul>
+  </div>
+  <div class="perf"></div>
+  <div class="tFoot" id="tFoot"></div>
+</article>
+
+<section class="ctrls">
+  <div class="row">
+    <button class="btn primary" id="consult">Split the universe</button>
+    <button class="btn" id="copy" hidden>Copy for the group chat</button>
+  </div>
+  <div><span class="chip" id="srcChip">Randomness: checking</span></div>
+  <details>
+    <summary>Quantum source</summary>
+    <p>With a free key from the <a href="https://quantumnumbers.anu.edu.au">ANU Quantum Numbers</a> service, each split uses numbers measured from vacuum fluctuations in a lab in Canberra. Without one, it falls back to your phone's own random generator and says so.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="Paste ANU API key">
+    <p>Saved on this device only.</p>
+  </details>
+  <p class="fine">Forecast data from <a href="https://open-meteo.com">Open-Meteo</a>. The odds are real. Your branch is chance.<br>Leaving the ropes? Read the real <a href="https://avalanche.ca">avalanche bulletin</a>.</p>
+</section>
+<div class="toast" id="toast"></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MTNS=[
+ {n:'Whistler Blackcomb',lat:50.06,lon:-122.95,el:1800},
+ {n:'Cypress',lat:49.396,lon:-123.205,el:1200},
+ {n:'Mt Seymour',lat:49.367,lon:-122.948,el:1250},
+ {n:'Grouse',lat:49.38,lon:-123.082,el:1100}
+];
+
+/* stories keyed by outcome, then conditions: pow / some / dry / wet */
+const OUT={
+ epic:{went:1,stamp:'You went',heads:['It was unreal.','Best day of the season.','Absolute heater.'],
+  pow:['Knee deep by first chair. You were yelling by the second run and nobody ate lunch.','Every turn sounded like tearing paper. You lapped the same tree run until your legs quit.'],
+  some:['A light refill on a firm base, and it skied twice as deep as it looked. Empty lines all morning.','Just enough new snow to hide everything. You found stashes in the trees until two.'],
+  dry:['No new snow, so nobody came. Fast corduroy, sun on the peaks and no lift line until noon.','Hero groomers and a bluebird sky. You carved until your thighs filed a complaint.'],
+  wet:['Somehow it stayed snow up top while the parking lot got rain. You had the alpine to yourselves.','Everyone else saw the rain and stayed home. Up high it was soft, quiet and yours.']},
+ solid:{went:1,stamp:'You went',heads:['It was good. Better than work.','Solid day. No complaints.'],
+  pow:['Deep, but flat light made it a guessing game. Still a fistful of great turns.','Plenty of snow and plenty of people. You got your share before it tracked out.'],
+  some:['A few soft runs early, firm by eleven. Burger, two more laps, home happy.','Decent refresh. Nothing legendary, everything worth it.'],
+  dry:['Groomers were fast and the lines were short. Three hours of carving and a burger.','Firm but fun. You worked on switch and only fell twice.'],
+  wet:['Damp up top, soggy below. A few honest runs before the gloves gave out.','Heavy snow, wet chairlift, good company. Called it at one.']},
+ bad:{went:1,stamp:'You went',heads:['It was rough.','Character building.','That was a lot of ice.'],
+  pow:['Deep snow, but the upper lifts never opened on wind hold. You rode the same chair eleven times.','Powder under a fog so thick you rode by memory. Still beat answering emails.'],
+  some:['Wind scoured the new snow down to ice by ten. The breakfast sandwich was excellent.','The refresh blew into the next valley. You skated a lot.'],
+  dry:['Boilerplate. The sound of edges on ice followed you all day. You lasted until 11:40.','Hockey rink conditions with a view. The view was nice.'],
+  wet:['Rain to the summit. Soaked by run three, laughing by run four. Your gloves will be wet until Tuesday.','Sleet, then rain, then more rain. You left at noon and got a great parking spot leaving.']},
+ missed:{went:0,stamp:'You stayed home',heads:['Big mistake.','You missed it.','Everybody else had a day.'],
+  pow:['By 9:30 your phone was full of face shots from people you know. You were refreshing a weather app.','Your buddy went alone. He will not stop talking about it. Ever.'],
+  some:['It skied deeper than the number said. You found out from a video while doing laundry.','A quiet refill and empty lifts. You checked the webcam every twenty minutes.'],
+  dry:['It cleared at ten. Bluebird, empty and fast. You were reorganizing a drawer.','Perfect corduroy, no line. Everyone who went is insufferable now.'],
+  wet:['The rain stopped at nine and it was snow above the mid station. You heard about it later.','The forecast scared everyone off, except the people who had the best day of the month.']},
+ dodged:{went:0,stamp:'You stayed home',heads:['Good call, honestly.','You dodged one.','The couch was right.'],
+  pow:['Deep, but wind closed the upper mountain by nine and the parking lot was chaos. You had a long coffee.','Lots of snow, zero visibility and a two-hour drive home. You chose wisely.'],
+  some:['The new snow blew away before the lifts opened. You stayed warm and still feel slightly guilty.','Thin refresh over ice. Your knees thank you.'],
+  dry:['Rock-hard and windy. You did errands and felt very wise.','Ice rink with a lift. The couch was the better run.'],
+  wet:['Freezing rain and a lift stuck for forty minutes. You were dry and smug all day.','Rain to the summit. You missed nothing but a wet car.']}
+};
+const LOAD=['Reading the freezing level','Measuring vacuum fluctuations','Splitting the universe','Choosing your branch','Asking Canberra for a number'];
+
+let wx=null,last=null,busy=false;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function target(){const d=new Date();let label='today';if(d.getHours()>=14){d.setDate(d.getDate()+1);label='tomorrow'}
+  const p=new Date(d);p.setDate(p.getDate()-1);
+  return{key:ymd(d),prev:ymd(p),label,nice:d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}}
+const T=target();$('dateLbl').textContent=T.nice;
+
+/* ---------- weather ---------- */
+const sel=$('mtn');
+sel.innerHTML=MTNS.map((m,i)=>'<option value="'+i+'">'+m.n+'</option>').join('');
+sel.value=store('snoracle.mtn')||'0';
+sel.addEventListener('change',()=>{store('snoracle.mtn',sel.value);loadWx()});
+
+async function loadWx(){
+  const m=MTNS[+sel.value]||MTNS[0];wx=null;
+  $('wxTitle').textContent='Reading the forecast for '+m.n;$('wxGrid').innerHTML='';$('wxMsg').hidden=true;
+  $('oddsBar').style.width='0';$('oddsTxt').textContent='Good-day odds ...';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+m.lat+'&longitude='+m.lon+'&elevation='+m.el+
+   '&hourly=snowfall,rain,freezing_level_height,wind_gusts_10m,temperature_2m,cloud_cover&past_days=1&forecast_days=3&timezone=America%2FVancouver';
+  try{
+    const r=await fetch(url);if(!r.ok)throw new Error(r.status);const j=await r.json();
+    const h=j.hourly,idx=t=>h.time.indexOf(t);
+    const win=(day,a,b)=>{const out=[];for(let x=a;x<=b;x++){const i=idx(day+'T'+String(x).padStart(2,'0')+':00');if(i>=0)out.push(i)}return out};
+    const night=[...win(T.prev,16,23),...win(T.key,0,8)],day=win(T.key,9,15);
+    if(!day.length)throw new Error('no data');
+    const sum=(k,ii)=>ii.reduce((s,i)=>s+(h[k][i]||0),0),mx=(k,ii)=>Math.max(...ii.map(i=>h[k][i]??-1e9)),avg=(k,ii)=>sum(k,ii)/ii.length;
+    wx={m,over:sum('snowfall',night),daySnow:sum('snowfall',day),rain:sum('rain',day),fl:mx('freezing_level_height',day),
+        gust:mx('wind_gusts_10m',day),temp:avg('temperature_2m',day),cloud:avg('cloud_cover',day)};
+    wx.p=odds(wx);wx.cond=wx.rain>2||wx.fl>m.el+150?'wet':wx.over>=15?'pow':wx.over>=5?'some':'dry';
+    drawWx();
+  }catch(e){
+    $('wxTitle').textContent=m.n;$('wxMsg').hidden=false;
+    $('wxMsg').textContent='Could not reach the forecast. The split will run on even odds.';
+    $('oddsTxt').textContent='Good-day odds 50%';$('oddsBar').style.width='50%';
+  }
+}
+function odds(w){
+  let s=40;
+  s+=Math.min(w.over,30)*1.6;
+  s+=Math.min(w.daySnow,10)*.8;
+  s-=Math.min(w.rain*4,40);
+  if(w.fl>w.m.el)s-=Math.min((w.fl-w.m.el)/20,30);
+  if(w.gust>60)s-=Math.min((w.gust-60)*.8,30);
+  s+=(100-w.cloud)/8;
+  if(w.temp<-15)s-=10;
+  return Math.round(Math.max(5,Math.min(95,s)));
+}
+function drawWx(){
+  const w=wx,r=n=>Math.round(n),cells=[
+   [r(w.over)+' cm','overnight snow'],[r(w.daySnow)+' cm','daytime snow'],[r(w.rain)+' mm','daytime rain'],
+   [(Math.round(w.fl/50)*50)+' m','freezing level'],[r(w.gust)+' km/h','top gusts'],[r(w.temp)+'°C','at '+w.m.el+' m']];
+  $('wxTitle').textContent=w.m.n+', '+T.label+' 9 to 3';
+  $('wxGrid').innerHTML=cells.map(c=>'<div class="cell"><b>'+c[0]+'</b><span>'+c[1]+'</span></div>').join('');
+  $('oddsBar').style.width=w.p+'%';$('oddsTxt').textContent='Good-day odds '+w.p+'%';
+}
+
+/* ---------- quantum ---------- */
+const keyIn=$('key');keyIn.value=store('snoracle.key')||'';
+keyIn.addEventListener('input',()=>{store('snoracle.key',keyIn.value.trim());setChip(keyIn.value.trim()?'Quantum key saved':'Local randomness',!!keyIn.value.trim())});
+function setChip(t,q){const c=$('srcChip');c.textContent='Randomness: '+t;c.className='chip'+(q?' q':'')}
+setChip(keyIn.value?'Quantum key saved':'Local randomness',!!keyIn.value);
+
+async function draw(){
+  const k=keyIn.value.trim();
+  if(k){
+    try{
+      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+      const r=await fetch('https://api.quantumnumbers.anu.edu.au?length=2&type=uint16',{headers:{'x-api-key':k},signal:ctl.signal});
+      clearTimeout(to);const j=await r.json();
+      if(j.success&&j.data&&j.data.length===2)return{v:j.data,src:'ANU quantum vacuum',q:true};
+    }catch(e){}
+  }
+  const a=new Uint16Array(2);crypto.getRandomValues(a);
+  return{v:[a[0],a[1]],src:k?'Local (quantum service unreachable)':'Local randomness',q:false};
+}
+
+/* ---------- the split ---------- */
+function resolve(rand){
+  const p=wx?wx.p/100:.5,cond=wx?wx.cond:'dry';
+  const went=rand.v[0]%2===0,u=rand.v[1]/65536;
+  const tier=u<p*.55?'epic':u<p?'solid':'bad';
+  const k=went?tier:(tier==='bad'?'dodged':'missed');
+  const o=OUT[k];
+  return{o,k,went,head:pick(o.heads),story:pick(o[cond]),rand,u,p};
+}
+function render(R){
+  $('tWhen').textContent=T.label==='today'?'tonight':'tomorrow night';
+  $('tMtn').textContent=wx?wx.m.n:'Unknown mountain';
+  const s=$('stamp');s.textContent=R.o.stamp;s.className='stamp '+(R.went?'went':'stayed');
+  $('head').textContent=R.head;$('story').textContent=R.story;
+  const hex=R.rand.v.map(n=>n.toString(16).padStart(4,'0').toUpperCase()).join(' ');
+  const rows=[['Good-day odds',Math.round(R.p*100)+'%'],['Branch draw',hex],['You',R.went?'went':'stayed home'],['How it went',Math.round(R.u*100)+' vs '+Math.round(R.p*100)+' line']];
+  if(wx)rows.splice(1,0,['Overnight snow',Math.round(wx.over)+' cm']);
+  const ul=$('stats');ul.innerHTML='';
+  for(const [a,b] of rows){const li=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b;li.append(x,y);ul.append(li)}
+  $('tFoot').textContent='Source: '+R.rand.src+'. In another branch, you did the opposite.';
+  const tk=$('ticket');tk.classList.remove('on');void tk.offsetWidth;tk.classList.add('on');
+  $('copy').hidden=false;$('consult').textContent='Split again';
+  setChip(R.rand.src,R.rand.q);
+}
+let splits=0;
+async function consult(){
+  if(busy)return;busy=true;$('globe').classList.add('shake');
+  let i=0;$('hint').textContent=LOAD[0];const iv=setInterval(()=>{$('hint').textContent=LOAD[++i%LOAD.length]},450);
+  const [rand]=await Promise.all([draw(),new Promise(r=>setTimeout(r,1600))]);
+  clearInterval(iv);$('globe').classList.remove('shake');busy=false;
+  last=resolve(rand);render(last);splits++;
+  $('hint').textContent=splits===1?'This is your branch for '+T.label+'.':splits<4?'Another universe split. The oracle sighs.':'Just go riding.';
+  setTimeout(()=>$('ticket').scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+}
+$('globe').addEventListener('click',consult);$('consult').addEventListener('click',consult);
+$('copy').addEventListener('click',async()=>{
+  if(!last)return;
+  const w=wx?'\n'+wx.m.n+': '+Math.round(wx.over)+' cm overnight, freezing level '+(Math.round(wx.fl/50)*50)+' m, odds '+wx.p+'%':'';
+  const txt="The Sn'Oracle, "+T.nice+w+'\n'+last.o.stamp+'. '+last.head+'\n'+last.story;
+  try{await navigator.clipboard.writeText(txt);toast('Copied. Send it.')}catch(e){toast('Copy blocked by the browser')}
+});
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- snow ---------- */
+let f='';for(let n=0;n<26;n++)f+='<circle class="flake" cx="'+(30+Math.random()*240).toFixed(1)+'" cy="'+(20+Math.random()*120).toFixed(1)+'" r="'+(1+Math.random()*2.2).toFixed(1)+'" style="animation-delay:-'+(Math.random()*4).toFixed(2)+'s"/>';
+$('flakes').innerHTML=f;
+const cv=$('snow'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let W,H,parts=[];
+function size(){const d=devicePixelRatio;W=cv.width=innerWidth*d;H=cv.height=innerHeight*d;parts=Array.from({length:calm?40:90},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*2+.6)*d,v:(Math.random()*.6+.3)*d,s:Math.random()*6}))}
+function tick(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.75)';
+  for(const p of parts){if(!calm){p.y+=p.v*(busy?4:1);p.s+=.01;p.x+=Math.sin(p.s)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+  if(!calm)requestAnimationFrame(tick)}
+addEventListener('resize',()=>{size();if(calm)tick()});size();tick();
+loadWx();
+}
+</script>
+</body>
+</html>
