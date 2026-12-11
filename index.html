@@ -4,156 +4,245 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Sn'Oracle</title>
-<meta name="claude:search" content="The Sn'Oracle is a snowboarding oracle for local mountains. It reads the mountain forecast for overnight snow, rain, freezing level and wind, turns it into good-day odds, then uses a quantum random number to split the universe and report whether you went riding and how it turned out. A snow globe you shake, like Universe Splitter for powder days.">
-<meta name="description" content="A powder-day oracle. It reads the real mountain forecast, sets the odds, then splits the universe with a quantum random number to report how your day already went.">
+<meta name="description" content="A powder-day oracle. It reads the real mountain forecast, sets the odds, then splits the universe with a quantum random number and deals you one card: what already happened today.">
+<meta name="theme-color" content="#0d0620">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Unbounded:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1a2e;--bg2:#12294a;--ink:#f2f6fb;--dim:#9fb3cc;--acc:#ff6a2b;--good:#7fe0b4;--bad:#ff9b9b;--paper:#f4f1ea;--line:#2c4670}
+:root{--void:#0d0620;--bone:#efe6d2;--ink:#1a1030;--mag:#ff2bd6;--cob:#3a3bff;--org:#ff7a00;--dim:#b7aed1;--line:#4a3d6b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
-button,input,select{font:inherit}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 18px 48px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;background:var(--void);color:var(--bone);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{margin:0;font-weight:400}
+button,select,input{font:inherit}
+.bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.bg polygon{transition:transform 1.2s}
+.wrap{position:relative;z-index:1;max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:22px 22px 26px;display:flex;flex-direction:column;gap:18px}
+.serif{font-family:'Instrument Serif',serif}
+.hidden{display:none!important}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--mag);color:var(--void);font:800 14px Unbounded,sans-serif;letter-spacing:.3px;cursor:pointer;text-decoration:none}
+.ghost{min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--bone);font-weight:600;font-size:14px;cursor:pointer;padding:0 14px}
+.cta:focus-visible,.ghost:focus-visible,select:focus-visible,input:focus-visible,.skip:focus-visible,.cardbtn:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:13px;font-weight:600;padding:5px 10px;border:1px solid var(--cob);border-radius:8px;white-space:nowrap}
+.chip:nth-child(2){border-color:var(--mag)}.chip:nth-child(3){border-color:var(--org)}
+.sel{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:0 6px 0 14px;min-height:48px}
+.sel label{color:var(--dim);font-size:14px;white-space:nowrap}
+.sel select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--bone);font-size:16px;font-weight:500;text-align:right;padding:10px 22px 10px 8px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23efe6d2' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center}
+.sel select option{color:#000}
 
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.top h1{font-size:clamp(30px,8vw,40px)}
-.date{color:var(--dim);font-size:14px;white-space:nowrap}
-.sub{color:var(--dim);margin:6px 0 14px;font-size:15px}
-.pick{display:flex;gap:10px;align-items:center}
-.pick label{font-size:14px;color:var(--dim);white-space:nowrap}
-select,input{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#0e2140;color:var(--ink);padding:8px 12px;font-size:16px}
+/* tarot card */
+.card{position:relative;background:var(--bone);border-radius:12px;padding:8px;box-shadow:0 0 36px rgba(255,43,214,.3),0 22px 44px rgba(0,0,0,.5)}
+.card .in{height:100%;border:1.5px solid var(--mag);border-radius:7px;outline:1px solid var(--mag);outline-offset:-5px;display:flex;flex-direction:column;align-items:center;padding:10px;color:var(--ink)}
+.card .num{font-family:'Instrument Serif',serif;font-size:20px;line-height:1.2}
+.card .name{margin-top:auto;font-family:'Instrument Serif',serif;font-size:25px;line-height:1.1;text-align:center}
+.card svg{display:block;max-width:100%;height:auto}
 
-.wx{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(10,24,48,.6)}
-.wx h3{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
-.cell b{display:block;font-size:20px;font-weight:700;white-space:nowrap}
-.cell span{font-size:13px;color:var(--dim)}
-.odds{display:flex;align-items:center;gap:10px;margin-top:12px}
-.bar{flex:1;height:10px;border-radius:6px;background:#1b3358;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ffc06b);transition:width .8s}
-.odds strong{white-space:nowrap;font-size:15px}
-.wxmsg{font-size:14px;color:var(--dim)}
+/* onboarding */
+.onb .top{display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--mag)}
+.skip{color:var(--dim);font-size:14px;background:none;border:0;padding:10px 0;cursor:pointer}
+.onb .card{width:240px;height:346px;align-self:center}
+.onb h2{font-family:'Instrument Serif',serif;font-style:italic;font-size:32px;line-height:1.08;text-wrap:balance}
+.onb p{margin:8px 0 0;color:var(--dim);font-size:15px}
+.onb .cta{margin-top:auto}
+.step{display:flex;flex-direction:column;gap:18px;flex:1;animation:rise .45s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-.globeWrap{display:grid;place-items:center;margin:16px 0 4px}
-.globe{width:min(66vw,260px);aspect-ratio:1/1.08;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;outline-offset:6px}
-.globe:focus-visible{outline:3px solid var(--acc)}
-.globe svg{width:100%;height:100%;display:block;overflow:visible}
-.globe.shake{animation:shake .14s ease-in-out infinite}
-@keyframes shake{25%{transform:rotate(-5deg) translate(-4px,2px)}75%{transform:rotate(5deg) translate(4px,-2px)}}
-.flake{animation:drift 4s linear infinite}
-.globe.shake .flake{animation-duration:.6s}
-@keyframes drift{0%{transform:translateY(-10px);opacity:0}15%{opacity:1}100%{transform:translateY(120px);opacity:0}}
-.hint{color:var(--dim);font-size:14px;text-align:center;min-height:22px;margin:6px 0 0}
-
-.ticket{display:none;background:var(--paper);color:#152033;border-radius:14px;margin-top:14px;box-shadow:0 18px 40px rgba(0,0,0,.4);overflow:hidden}
-.ticket.on{display:block;animation:print .5s ease-out}
-@keyframes print{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
-.tHead{background:#152033;color:var(--paper);padding:10px 18px;display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}
-.tHead b{color:var(--acc)}
-.tBody{padding:18px 18px 8px}
-.stamp{display:inline-block;font-family:"Archivo Black",Impact,sans-serif;font-size:14px;padding:4px 10px;border:2px solid currentColor;border-radius:6px;transform:rotate(-3deg);margin-bottom:10px}
-.stamp.went{color:#0f7a4f}.stamp.stayed{color:#b42318}
-.ticket h2{font-size:clamp(28px,8vw,36px);margin-bottom:10px}
-.story{margin:0 0 14px}
-.stats{list-style:none;margin:0;padding:0;border-top:1px dashed #b8b2a6}
-.stats li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #b8b2a6;font-size:15px}
-.stats li span:last-child{font-weight:700;text-align:right;white-space:nowrap}
-.perf{height:14px;background:radial-gradient(circle at 7px 0,transparent 6px,var(--paper) 6.5px) 0 0/14px 14px repeat-x;background-color:#152033}
-.tFoot{padding:10px 18px 16px;font-size:13px;color:#5b6475}
-
-.ctrls{display:grid;gap:10px;margin-top:18px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.btn{flex:1 1 140px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;padding:10px 14px}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#1a0a02}
-.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn[hidden]{display:none}
-details{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:6px}
-summary{cursor:pointer;font-weight:700;min-height:28px}
-details p{font-size:14px;color:var(--dim);margin:8px 0}
-details a,.fine a{color:var(--dim)}
-.chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
-.chip.q{color:var(--good);border-color:var(--good)}
-.fine{color:#7e93ad;font-size:13px;margin-top:22px;text-align:center}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;z-index:5;pointer-events:none}
+/* main */
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.head h1{font-family:'Instrument Serif',serif;font-size:32px;line-height:1}
+.head span{color:var(--dim);font-size:13px;white-space:nowrap}
+.stage{display:grid;place-items:center;perspective:1200px;min-height:390px}
+.cardbtn{background:none;border:0;padding:0;cursor:pointer;border-radius:14px;width:264px;height:382px;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.cardbtn .face,.cardbtn .back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cardbtn .face{transform:rotateY(180deg)}
+.cardbtn.flipped{transform:rotateY(180deg)}
+.cardbtn.shake{animation:shake .16s ease-in-out infinite}
+@keyframes shake{25%{transform:rotate(-2.5deg) translateX(-3px)}75%{transform:rotate(2.5deg) translateX(3px)}}
+.back{background:#160a30;border-radius:12px;padding:8px;box-shadow:0 0 40px rgba(255,43,214,.35),0 22px 44px rgba(0,0,0,.5)}
+.back .in{height:100%;border:1.5px solid var(--mag);border-radius:7px;outline:1px solid var(--cob);outline-offset:-6px;display:grid;place-items:center}
+.reversed .art{transform:rotate(180deg)}
+.hint{text-align:center;color:var(--dim);font-size:14px;min-height:21px;margin:-6px 0 0}
+.verdict h2{font-family:'Instrument Serif',serif;font-style:italic;font-size:30px;line-height:1.1;text-wrap:balance}
+.verdict p{margin:6px 0 0;color:var(--dim);font-size:15px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.src{font-size:12px;color:#8f86ad;text-align:center}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;font-size:14px;min-height:26px}
+details p{font-size:13px;color:var(--dim);margin:8px 0}
+details input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#160a30;color:var(--bone);padding:8px 12px;font-size:16px}
+.fine{color:#8f86ad;font-size:12px;text-align:center;margin:0}
+.fine a,details a{color:var(--dim)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--bone);color:var(--void);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;z-index:5;pointer-events:none}
 .toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
-<main>
-<header>
-  <div class="top"><h1>The Sn'Oracle</h1><span class="date" id="dateLbl"></span></div>
-  <p class="sub">Real forecast sets the odds. A quantum split picks your branch.</p>
-  <div class="pick"><label for="mtn">Mountain</label><select id="mtn"></select></div>
-</header>
+<svg class="bg" aria-hidden="true" viewBox="-195 -300 390 844" preserveAspectRatio="xMidYMid slice">
+  <g fill="none" stroke-width="1" opacity=".45" id="bgHex">
+    <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="rotate(30) scale(3.4)"/>
+    <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="rotate(40) scale(2.8)"/>
+    <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff7a00" transform="rotate(50) scale(2.3)"/>
+  </g>
+</svg>
 
-<section class="wx" id="wx" aria-live="polite">
-  <h3 id="wxTitle">Reading the forecast</h3>
-  <div class="grid" id="wxGrid"></div>
-  <div class="odds"><div class="bar"><i id="oddsBar"></i></div><strong id="oddsTxt">Good-day odds ...</strong></div>
-  <p class="wxmsg" id="wxMsg" hidden></p>
-</section>
+<!-- ============ ONBOARDING ============ -->
+<main class="wrap onb hidden" id="onb">
+  <div class="top">
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <button class="skip" id="skip">Skip</button>
+  </div>
 
-<section class="globeWrap">
-  <button class="globe" id="globe" aria-label="Shake the snow globe to split the universe">
-    <svg viewBox="0 0 300 324">
-      <defs>
-        <radialGradient id="glass" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#3d6aa3"/><stop offset=".6" stop-color="#16305a"/><stop offset="1" stop-color="#0a1830"/></radialGradient>
-        <linearGradient id="base" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8a55"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
-        <linearGradient id="mt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#cfe0f2"/><stop offset="1" stop-color="#6d8db3"/></linearGradient>
-        <clipPath id="clip"><circle cx="150" cy="140" r="128"/></clipPath>
-      </defs>
-      <ellipse cx="150" cy="306" rx="118" ry="12" fill="#000" opacity=".35"/>
-      <circle cx="150" cy="140" r="128" fill="url(#glass)"/>
-      <g clip-path="url(#clip)">
-        <circle cx="210" cy="78" r="16" fill="#f4f1ea" opacity=".9"/>
-        <path d="M0 230 L70 130 L104 168 L150 92 L200 160 L232 128 L300 220 L300 300 L0 300Z" fill="url(#mt)"/>
-        <path d="M150 92 L132 122 L145 116 L152 130 L162 114 L170 122Z" fill="#fff"/>
-        <path d="M0 250 Q80 214 150 236 T300 232 L300 300 L0 300Z" fill="#e8f0f8"/>
-        <g fill="#16305a"><path d="M40 250 l10 -26 l10 26z"/><path d="M58 254 l8 -20 l8 20z"/><path d="M236 248 l10 -28 l10 28z"/><path d="M254 252 l7 -18 l7 18z"/></g>
-        <path d="M118 210 q18 8 30 24" stroke="#ff6a2b" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 5"/>
-        <g id="flakes" fill="#fff"></g>
-      </g>
-      <ellipse cx="108" cy="80" rx="34" ry="18" fill="#fff" opacity=".12" transform="rotate(-30 108 80)"/>
-      <circle cx="150" cy="140" r="128" fill="none" stroke="#9fc3ea" stroke-opacity=".5" stroke-width="2"/>
-      <path d="M44 236 Q150 300 256 236 L272 292 Q150 330 28 292Z" fill="url(#base)"/>
-      <text x="150" y="294" text-anchor="middle" font-family="Archivo Black, Impact, sans-serif" font-size="15" fill="#fff4ec" letter-spacing="1">SN'ORACLE</text>
-    </svg>
-  </button>
-  <p class="hint" id="hint">Tap the globe to split the universe</p>
-</section>
+  <section class="step" data-step="0">
+    <div class="card" style="transform:rotate(2deg)"><div class="in">
+      <span class="num">XVIII</span>
+      <svg aria-hidden="true" width="196" height="246" viewBox="-98 -123 196 246">
+        <path d="M58 -112 a16 16 0 1 0 12 26 a12 12 0 1 1 -12 -26z" fill="#1a1030"/>
+        <g fill="none" stroke-width="2"><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="translate(0,-6) scale(.42)"/><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="translate(0,-6) rotate(15) scale(.32)"/></g>
+        <circle cx="0" cy="-6" r="74" fill="none" stroke="#1a1030" stroke-width="1.2" stroke-dasharray="4 5"/>
+        <path d="M70 -30 l6 -12 l6 12" fill="none" stroke="#1a1030" stroke-width="1.4" transform="rotate(20 76 -36)"/>
+        <path d="M-70 18 l-6 12 l-6 -12" fill="none" stroke="#1a1030" stroke-width="1.4" transform="rotate(20 -76 24)"/>
+        <path d="M-26 -6 Q0 -22 26 -6 Q0 10 -26 -6Z" fill="#efe6d2" stroke="#1a1030" stroke-width="1.4"/>
+        <circle cx="0" cy="-6" r="7" fill="#ff2bd6"/><circle cx="0" cy="-6" r="3" fill="#1a1030"/>
+        <g fill="#efe6d2" stroke="#1a1030" stroke-width="1.4" stroke-linejoin="round">
+          <path d="M-14 -86 a9 9 0 0 1 17 -3 a7 7 0 0 1 9 9 h-30 a6 6 0 0 1 4 -6z"/>
+          <g transform="translate(70,4)"><rect x="-12" y="-9" width="24" height="17" rx="3"/><circle cx="0" cy="-.5" r="5"/></g>
+          <g transform="translate(0,74)"><path d="M-13 -9 h26 a3 3 0 0 1 3 3 v12 a3 3 0 0 1 -3 3 h-15 l-7 6 v-6 h-4 a3 3 0 0 1 -3 -3 v-12 a3 3 0 0 1 3 -3z"/></g>
+          <rect x="-83" y="-22" width="22" height="22" rx="3"/>
+        </g>
+        <g stroke="#ff7a00" stroke-width="2.4"><line x1="-78" y1="-4" x2="-78" y2="-12"/><line x1="-72" y1="-4" x2="-72" y2="-18"/><line x1="-66" y1="-4" x2="-66" y2="-10"/></g>
+        <circle cx="62" cy="80" r="9" fill="#ff2bd6"/><text x="62" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="#efe6d2">140</text>
+        <path d="M-98 123 L-98 108 L-60 84 L-40 100 L-14 76 L14 104 L40 90 L98 116 L98 123Z" fill="#1a1030" opacity=".85"/>
+      </svg>
+      <span class="name">The Loop</span>
+    </div></div>
+    <div><h2>You've checked four forecasts this morning.</h2><p>Two webcams, a snow stake and a group chat at 140 unread. Still in bed. We see you.</p></div>
+    <button class="cta" data-next>THAT'S ME</button>
+  </section>
 
-<article class="ticket" id="ticket" aria-live="polite">
-  <div class="tHead"><span>Dispatch from <b id="tWhen">tonight</b></span><span id="tMtn"></span></div>
-  <div class="tBody">
-    <span class="stamp" id="stamp"></span>
+  <section class="step hidden" data-step="1">
+    <div class="card" style="transform:rotate(-2deg)"><div class="in">
+      <span class="num">X</span>
+      <svg aria-hidden="true" width="196" height="246" viewBox="-98 -123 196 246">
+        <g transform="translate(0,-30)">
+          <circle r="78" fill="none" stroke="#1a1030" stroke-width="1.6"/><circle r="70" fill="none" stroke="#1a1030" stroke-width=".8"/>
+          <g stroke="#1a1030"><line y1="-70" y2="70"/><line x1="-70" x2="70"/><line x1="-49.5" y1="-49.5" x2="49.5" y2="49.5"/><line x1="-49.5" y1="49.5" x2="49.5" y2="-49.5"/></g>
+          <g fill="none" stroke-width="2"><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="scale(.56)"/><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="rotate(12) scale(.44)"/><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff7a00" transform="rotate(24) scale(.34)"/></g>
+          <path d="M-20 0 Q0 -13 20 0 Q0 13 -20 0Z" fill="#efe6d2" stroke="#1a1030" stroke-width="1.4"/><circle r="6" fill="#ff2bd6"/><circle r="2.6" fill="#1a1030"/>
+          <g fill="#1a1030"><circle cy="-78" r="3"/><circle cx="78" r="3"/><circle cy="78" r="3"/><circle cx="-78" r="3"/></g>
+        </g>
+        <path d="M0 48 L0 72 L-52 98 M0 72 L52 98" fill="none" stroke="#ff2bd6" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-84 118 L-64 90 L-54 102 L-46 94 L-28 118Z" fill="#1a1030"/><path d="M-64 90 L-69 99 L-64 97 L-60 101Z" fill="#efe6d2"/>
+        <g fill="none" stroke="#1a1030" stroke-width="1.4"><rect x="34" y="102" width="40" height="12" rx="2"/><path d="M34 102 v-10 M74 108 v-6"/><rect x="38" y="96" width="12" height="6" rx="2"/></g>
+      </svg>
+      <span class="name">The Wheel</span>
+    </div></div>
+    <div><h2>Let the universe decide.</h2><p>The Sn'Oracle reads the real mountain forecast to set the odds. Then a quantum number splits the universe, and you draw one card: what already happened today.</p></div>
+    <button class="cta" data-next>GO ON</button>
+  </section>
+
+  <section class="step hidden" data-step="2">
+    <div class="card" style="transform:rotate(1.5deg)"><div class="in">
+      <span class="num">0</span>
+      <svg aria-hidden="true" width="196" height="246" viewBox="-98 -123 196 246">
+        <g transform="translate(16,-58)">
+          <g fill="none" stroke-width="2"><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="scale(.62)"/><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="rotate(15) scale(.5)"/><polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff7a00" transform="rotate(30) scale(.4)"/></g>
+          <circle r="28" fill="#ff7a00" opacity=".9"/><circle r="28" fill="none" stroke="#1a1030" stroke-width="1.2"/>
+        </g>
+        <path d="M-98 123 L-98 46 L-56 46 L-40 60 L-30 123Z" fill="#1a1030"/>
+        <path d="M-98 46 L-56 46 L-48 52 L-98 52Z" fill="#efe6d2" stroke="#1a1030"/>
+        <path d="M-30 123 L10 74 L34 96 L58 70 L98 112 L98 123Z" fill="#c9bfd9"/>
+        <g transform="translate(-6,10) rotate(-18)" stroke="#1a1030" stroke-width="2.2" stroke-linecap="round" fill="none">
+          <circle cy="-30" r="6" fill="#1a1030" stroke="none"/><path d="M0 -24 L2 -6"/><path d="M1 -18 L-14 -24 M1 -18 L16 -26"/><path d="M2 -6 L-8 6 M2 -6 L12 6"/>
+          <rect x="-22" y="6" width="46" height="6" rx="3" fill="#ff2bd6" stroke-width="1.4"/>
+        </g>
+        <g stroke="#1a1030" stroke-width="1.2" stroke-linecap="round" opacity=".6"><line x1="-52" y1="18" x2="-38" y2="14"/><line x1="-56" y1="30" x2="-40" y2="26"/><line x1="-50" y1="42" x2="-38" y2="38"/></g>
+      </svg>
+      <span class="name">The Fool</span>
+    </div></div>
+    <div><h2>One rule. The card is final.</h2><p>No second forecast, no third webcam. Your friends are already in the parking lot.</p></div>
+    <div class="sel"><label for="mtnOnb">Home mountain</label><select id="mtnOnb"></select></div>
+    <button class="cta" id="finish">DRAW MY FIRST CARD</button>
+  </section>
+</main>
+
+<!-- ============ MAIN ============ -->
+<main class="wrap hidden" id="app">
+  <div class="head"><h1>Sn'Oracle</h1><span id="dateLbl"></span></div>
+  <div class="sel"><label for="mtn">Mountain</label><select id="mtn"></select></div>
+  <div class="chips" id="chips"><span class="chip">Reading the forecast</span></div>
+
+  <div class="stage">
+    <button class="cardbtn" id="cardbtn" aria-label="Draw the card and split the universe">
+      <div class="back"><div class="in">
+        <svg aria-hidden="true" width="220" height="330" viewBox="-110 -165 220 330">
+          <g fill="none" stroke-width="1.6">
+            <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="rotate(30) scale(1.05)"/>
+            <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="rotate(42) scale(.84)"/>
+            <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff7a00" transform="rotate(54) scale(.66)"/>
+            <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="rotate(66) scale(.5)"/>
+            <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="rotate(78) scale(.36)"/>
+            <circle r="120" stroke="#4a3d6b"/>
+          </g>
+          <path d="M-30 0 Q0 -20 30 0 Q0 20 -30 0Z" fill="#160a30" stroke="#efe6d2" stroke-width="1.6"/>
+          <circle r="9" fill="#ff2bd6"/><circle r="3.6" fill="#160a30"/>
+          <g fill="#efe6d2"><circle cy="-140" r="2"/><circle cy="140" r="2"/><circle cx="-90" cy="-140" r="1.4"/><circle cx="90" cy="140" r="1.4"/></g>
+        </svg>
+      </div></div>
+      <div class="face card" id="face"><div class="in">
+        <span class="num" id="cNum">XVII</span>
+        <svg class="art" aria-hidden="true" width="226" height="282" viewBox="-118 -148 236 296">
+          <defs><clipPath id="ca"><rect x="-118" y="-148" width="236" height="296" rx="4"/></clipPath></defs>
+          <g clip-path="url(#ca)">
+            <g fill="none" stroke-width="2.2" opacity=".9">
+              <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="translate(0,-36) scale(1.7)"/>
+              <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="translate(0,-36) rotate(10) scale(1.38)"/>
+              <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff7a00" transform="translate(0,-36) rotate(20) scale(1.12)"/>
+              <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#3a3bff" transform="translate(0,-36) rotate(30) scale(.9)"/>
+              <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff2bd6" transform="translate(0,-36) rotate(40) scale(.72)"/>
+              <polygon vector-effect="non-scaling-stroke" points="100,0 50,86.6 -50,86.6 -100,0 -50,-86.6 50,-86.6" stroke="#ff7a00" transform="translate(0,-36) rotate(50) scale(.57)"/>
+            </g>
+            <g stroke="#1a1030" opacity=".5"><line y1="-36" y2="-148"/><line y1="-36" x2="118" y2="-104"/><line y1="-36" x2="-118" y2="-104"/></g>
+            <path d="M-34 -36 Q0 -58 34 -36 Q0 -14 -34 -36Z" fill="#efe6d2" stroke="#1a1030" stroke-width="1.6"/>
+            <circle cy="-36" r="10" fill="#ff2bd6"/><circle cy="-36" r="4" fill="#1a1030"/>
+            <g id="flakes" fill="#1a1030"></g>
+            <path id="bolt" class="hidden" d="M64 -120 L44 -76 L58 -74 L36 -30" fill="none" stroke="#ff7a00" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M-118 148 L-118 104 L-66 46 L-38 76 L0 18 L44 86 L68 60 L118 116 L118 148Z" fill="#1a1030"/>
+            <path d="M0 18 L-12 38 L-4 34 L2 44 L10 34 L16 38Z" fill="#efe6d2"/>
+            <path d="M-66 46 L-75 62 L-68 59 L-62 66 L-57 59Z" fill="#efe6d2"/>
+          </g>
+        </svg>
+        <span class="name" id="cName">The Powder Day</span>
+      </div></div>
+    </button>
+  </div>
+  <p class="hint" id="hint">Tap the card to split the universe</p>
+
+  <div class="verdict hidden" id="verdict" aria-live="polite">
     <h2 id="head"></h2>
-    <p class="story" id="story"></p>
-    <ul class="stats" id="stats"></ul>
+    <p id="story"></p>
   </div>
-  <div class="perf"></div>
-  <div class="tFoot" id="tFoot"></div>
-</article>
 
-<section class="ctrls">
   <div class="row">
-    <button class="btn primary" id="consult">Split the universe</button>
-    <button class="btn" id="copy" hidden>Copy for the group chat</button>
+    <button class="cta" id="draw">DRAW THE CARD</button>
   </div>
-  <div><span class="chip" id="srcChip">Randomness: checking</span></div>
+  <div class="row hidden" id="after">
+    <button class="ghost" id="copy">Copy for the group chat</button>
+    <button class="ghost" id="replay">Why am I here?</button>
+  </div>
+  <p class="src" id="src"></p>
+
   <details>
     <summary>Quantum source</summary>
-    <p>Each split uses numbers measured from vacuum fluctuations at the <a href="https://quantumnumbers.anu.edu.au">ANU Quantum Numbers</a> lab in Canberra. If the lab can't be reached, it falls back to your phone's own random generator and says so on the ticket.</p>
-    <input id="key" type="password" autocomplete="off" placeholder="Optional: your own ANU key">
+    <p>Each split uses numbers measured from vacuum fluctuations at the <a href="https://quantumnumbers.anu.edu.au">ANU Quantum Numbers</a> lab in Canberra. If the lab can't be reached, it falls back to your phone's own random generator and says so under the card.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="Optional: your own ANU key" aria-label="Your own ANU API key">
     <p>A key is built in. Add your own to use it instead.</p>
   </details>
-  <p class="fine">Forecast data from <a href="https://open-meteo.com">Open-Meteo</a>. The odds are real. Your branch is chance.<br>Leaving the ropes? Read the real <a href="https://avalanche.ca">avalanche bulletin</a>.</p>
-</section>
-<div class="toast" id="toast"></div>
+  <p class="fine">Forecast from <a href="https://open-meteo.com">Open-Meteo</a>. The odds are real. Your branch is chance.<br>Leaving the ropes? Read the real <a href="https://avalanche.ca">avalanche bulletin</a>.</p>
 </main>
+<div class="toast" id="toast"></div>
 
 <script>
 {
@@ -164,56 +253,69 @@ const MTNS=[
  {n:'Mt Seymour',lat:49.367,lon:-122.948,el:1250},
  {n:'Grouse',lat:49.38,lon:-123.082,el:1100}
 ];
+const BUILTIN='r1z1idSK5TZeSvJT7OCm4Tw81Nmx2WG6BgMwKCsj';
 
-/* stories keyed by outcome, then conditions: pow / some / dry / wet */
+/* cards: went = upright, stayed home = reversed */
 const OUT={
- epic:{went:1,stamp:'You went',heads:['It was unreal.','Best day of the season.','Absolute heater.'],
+ epic:{went:1,num:'XVII',name:'The Powder Day',heads:['You went, and it was unreal.','You went. Best day of the season.'],
   pow:['Knee deep by first chair. You were yelling by the second run and nobody ate lunch.','Every turn sounded like tearing paper. You lapped the same tree run until your legs quit.'],
   some:['A light refill on a firm base, and it skied twice as deep as it looked. Empty lines all morning.','Just enough new snow to hide everything. You found stashes in the trees until two.'],
   dry:['No new snow, so nobody came. Fast corduroy, sun on the peaks and no lift line until noon.','Hero groomers and a bluebird sky. You carved until your thighs filed a complaint.'],
-  wet:['Somehow it stayed snow up top while the parking lot got rain. You had the alpine to yourselves.','Everyone else saw the rain and stayed home. Up high it was soft, quiet and yours.']},
- solid:{went:1,stamp:'You went',heads:['It was good. Better than work.','Solid day. No complaints.'],
+  wet:['It stayed snow up top while the parking lot got rain. You had the alpine to yourselves.','Everyone else saw the rain and stayed home. Up high it was soft, quiet and yours.']},
+ solid:{went:1,num:'VIII',name:'The Good Enough',heads:['You went. It was good.','You went. Better than work.'],
   pow:['Deep, but flat light made it a guessing game. Still a fistful of great turns.','Plenty of snow and plenty of people. You got your share before it tracked out.'],
   some:['A few soft runs early, firm by eleven. Burger, two more laps, home happy.','Decent refresh. Nothing legendary, everything worth it.'],
   dry:['Groomers were fast and the lines were short. Three hours of carving and a burger.','Firm but fun. You worked on switch and only fell twice.'],
   wet:['Damp up top, soggy below. A few honest runs before the gloves gave out.','Heavy snow, wet chairlift, good company. Called it at one.']},
- bad:{went:1,stamp:'You went',heads:['It was rough.','Character building.','That was a lot of ice.'],
-  pow:['Deep snow, but the upper lifts never opened on wind hold. You rode the same chair eleven times.','Powder under a fog so thick you rode by memory. Still beat answering emails.'],
-  some:['Wind scoured the new snow down to ice by ten. The breakfast sandwich was excellent.','The refresh blew into the next valley. You skated a lot.'],
-  dry:['Boilerplate. The sound of edges on ice followed you all day. You lasted until 11:40.','Hockey rink conditions with a view. The view was nice.'],
-  wet:['Rain to the summit. Soaked by run three, laughing by run four. Your gloves will be wet until Tuesday.','Sleet, then rain, then more rain. You left at noon and got a great parking spot leaving.']},
- missed:{went:0,stamp:'You stayed home',heads:['Big mistake.','You missed it.','Everybody else had a day.'],
+ bad:{went:1,num:'XVI',name:'The Ice',heads:['You went. It was rough.','You went. Character building.'],
+  pow:['Deep snow, but the upper lifts stayed on wind hold. You rode the same chair eleven times and laughed the whole way.','Powder under a fog so thick you rode by memory. Still beat answering emails.'],
+  some:['Wind scoured the new snow down to ice by ten. The breakfast sandwich was excellent.','The refresh blew into the next valley. You skated a lot and talked a lot.'],
+  dry:['Boilerplate. The sound of edges on ice followed you all day. You lasted until 11:40 and still had fun.','Hockey rink conditions with a view. The view was nice. So was the company.'],
+  wet:['Rain to the summit. Soaked by run three, laughing by run four. Your gloves will be wet until Tuesday.','Sleet, then rain, then more rain. You left at noon with a story.']},
+ missed:{went:0,num:'XVIII',name:'The Missed Day',heads:['You stayed home. Big mistake.','You stayed home. Everybody else had a day.'],
   pow:['By 9:30 your phone was full of face shots from people you know. You were refreshing a weather app.','Your buddy went alone. He will not stop talking about it. Ever.'],
   some:['It skied deeper than the number said. You found out from a video while doing laundry.','A quiet refill and empty lifts. You checked the webcam every twenty minutes.'],
   dry:['It cleared at ten. Bluebird, empty and fast. You were reorganizing a drawer.','Perfect corduroy, no line. Everyone who went is insufferable now.'],
   wet:['The rain stopped at nine and it was snow above the mid station. You heard about it later.','The forecast scared everyone off, except the people who had the best day of the month.']},
- dodged:{went:0,stamp:'You stayed home',heads:['Good call, honestly.','You dodged one.','The couch was right.'],
-  pow:['Deep, but wind closed the upper mountain by nine and the parking lot was chaos. You had a long coffee.','Lots of snow, zero visibility and a two-hour drive home. You chose wisely.'],
-  some:['The new snow blew away before the lifts opened. You stayed warm and still feel slightly guilty.','Thin refresh over ice. Your knees thank you.'],
-  dry:['Rock-hard and windy. You did errands and felt very wise.','Ice rink with a lift. The couch was the better run.'],
-  wet:['Freezing rain and a lift stuck for forty minutes. You were dry and smug all day.','Rain to the summit. You missed nothing but a wet car.']}
+ dodged:{went:0,num:'IV',name:'The Couch',heads:['You stayed home. Fair call.','You stayed home. The couch was right, this once.'],
+  pow:['Deep, but wind closed the upper mountain by nine. You had a long coffee. Next time, go anyway.','Lots of snow, zero visibility. You chose the couch. The couch will not remember this day.'],
+  some:['The new snow blew away before the lifts opened. You stayed warm and still feel slightly guilty.','Thin refresh over ice. Your knees thank you. Your friends do not.'],
+  dry:['Rock-hard and windy. You did errands and felt very wise, then a little bored.','Ice rink with a lift. The couch won. Do not get used to it.'],
+  wet:['Freezing rain and a lift stuck for forty minutes. You were dry and smug all day.','Rain to the summit. You missed nothing but a wet car and a good laugh.']}
 };
-const LOAD=['Reading the freezing level','Measuring vacuum fluctuations','Splitting the universe','Choosing your branch','Asking Canberra for a number'];
+const LOAD=['Reading the freezing level','Ignoring the group chat','Measuring vacuum fluctuations','Splitting the universe','Shuffling the deck'];
 
-let wx=null,last=null,busy=false;
+let wx=null,last=null,busy=false,splits=0;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function target(){const d=new Date();let label='today';if(d.getHours()>=14){d.setDate(d.getDate()+1);label='tomorrow'}
   const p=new Date(d);p.setDate(p.getDate()-1);
-  return{key:ymd(d),prev:ymd(p),label,nice:d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}}
-const T=target();$('dateLbl').textContent=T.nice;
+  return{key:ymd(d),prev:ymd(p),label,nice:d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}}
+const T=target();$('dateLbl').textContent=(T.label==='today'?'Today, ':'Tomorrow, ')+T.nice.split(',')[0];
 
-/* ---------- weather ---------- */
-const sel=$('mtn');
-sel.innerHTML=MTNS.map((m,i)=>'<option value="'+i+'">'+m.n+'</option>').join('');
-sel.value=store('snoracle.mtn')||'0';
-sel.addEventListener('change',()=>{store('snoracle.mtn',sel.value);loadWx()});
+/* mountains */
+const opts=MTNS.map((m,i)=>'<option value="'+i+'">'+m.n+'</option>').join('');
+$('mtn').innerHTML=opts;$('mtnOnb').innerHTML=opts;
+const saved=store('snoracle.mtn')||'0';$('mtn').value=saved;$('mtnOnb').value=saved;
+$('mtn').addEventListener('change',()=>{store('snoracle.mtn',$('mtn').value);$('mtnOnb').value=$('mtn').value;loadWx()});
+$('mtnOnb').addEventListener('change',()=>{store('snoracle.mtn',$('mtnOnb').value);$('mtn').value=$('mtnOnb').value});
 
+/* onboarding */
+let step=0;
+function showStep(n){step=n;document.querySelectorAll('.step').forEach(s=>s.classList.toggle('hidden',+s.dataset.step!==n));
+  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=n));$('skip').classList.toggle('hidden',n===2);
+  document.querySelectorAll('#bgHex polygon').forEach((p,i)=>p.setAttribute('transform','rotate('+(30+n*20+i*10)+') scale('+(3.4-i*.55)+')'))}
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>showStep(step+1)));
+function enterApp(){store('snoracle.onb','1');$('onb').classList.add('hidden');$('app').classList.remove('hidden');window.scrollTo(0,0);loadWx()}
+$('skip').addEventListener('click',enterApp);$('finish').addEventListener('click',enterApp);
+$('replay').addEventListener('click',()=>{$('app').classList.add('hidden');$('onb').classList.remove('hidden');showStep(0);window.scrollTo(0,0)});
+if(store('snoracle.onb')){$('app').classList.remove('hidden');loadWx()}else{$('onb').classList.remove('hidden');showStep(0)}
+
+/* weather */
 async function loadWx(){
-  const m=MTNS[+sel.value]||MTNS[0];wx=null;
-  $('wxTitle').textContent='Reading the forecast for '+m.n;$('wxGrid').innerHTML='';$('wxMsg').hidden=true;
-  $('oddsBar').style.width='0';$('oddsTxt').textContent='Good-day odds ...';
+  const m=MTNS[+$('mtn').value]||MTNS[0];wx=null;
+  $('chips').innerHTML='<span class="chip">Reading the forecast</span>';
   const url='https://api.open-meteo.com/v1/forecast?latitude='+m.lat+'&longitude='+m.lon+'&elevation='+m.el+
    '&hourly=snowfall,rain,freezing_level_height,wind_gusts_10m,temperature_2m,cloud_cover&past_days=1&forecast_days=3&timezone=America%2FVancouver';
   try{
@@ -226,11 +328,12 @@ async function loadWx(){
     wx={m,over:sum('snowfall',night),daySnow:sum('snowfall',day),rain:sum('rain',day),fl:mx('freezing_level_height',day),
         gust:mx('wind_gusts_10m',day),temp:avg('temperature_2m',day),cloud:avg('cloud_cover',day)};
     wx.p=odds(wx);wx.cond=wx.rain>2||wx.fl>m.el+150?'wet':wx.over>=15?'pow':wx.over>=5?'some':'dry';
-    drawWx();
+    const r0=n=>Math.round(n);
+    const chips=[r0(wx.over)+' cm overnight',wx.p+'% odds','FL '+(Math.round(wx.fl/50)*50)+' m','Gusts '+r0(wx.gust),r0(wx.temp)+'°C'];
+    if(wx.rain>=1)chips.splice(3,0,r0(wx.rain)+' mm rain');
+    $('chips').innerHTML='';chips.forEach(t=>{const s=document.createElement('span');s.className='chip';s.textContent=t;$('chips').append(s)});
   }catch(e){
-    $('wxTitle').textContent=m.n;$('wxMsg').hidden=false;
-    $('wxMsg').textContent='Could not reach the forecast. The split will run on even odds.';
-    $('oddsTxt').textContent='Good-day odds 50%';$('oddsBar').style.width='50%';
+    $('chips').innerHTML='<span class="chip">Forecast unreachable, even odds</span>';
   }
 }
 function odds(w){
@@ -244,89 +347,65 @@ function odds(w){
   if(w.temp<-15)s-=10;
   return Math.round(Math.max(5,Math.min(95,s)));
 }
-function drawWx(){
-  const w=wx,r=n=>Math.round(n),cells=[
-   [r(w.over)+' cm','overnight snow'],[r(w.daySnow)+' cm','daytime snow'],[r(w.rain)+' mm','daytime rain'],
-   [(Math.round(w.fl/50)*50)+' m','freezing level'],[r(w.gust)+' km/h','top gusts'],[r(w.temp)+'°C','at '+w.m.el+' m']];
-  $('wxTitle').textContent=w.m.n+', '+T.label+' 9 to 3';
-  $('wxGrid').innerHTML=cells.map(c=>'<div class="cell"><b>'+c[0]+'</b><span>'+c[1]+'</span></div>').join('');
-  $('oddsBar').style.width=w.p+'%';$('oddsTxt').textContent='Good-day odds '+w.p+'%';
-}
 
-/* ---------- quantum ---------- */
-const BUILTIN='r1z1idSK5TZeSvJT7OCm4Tw81Nmx2WG6BgMwKCsj';
+/* quantum */
 const keyIn=$('key');keyIn.value=store('snoracle.key')||'';
-keyIn.addEventListener('input',()=>{store('snoracle.key',keyIn.value.trim());setChip('ANU quantum',true)});
-function setChip(t,q){const c=$('srcChip');c.textContent='Randomness: '+t;c.className='chip'+(q?' q':'')}
-setChip('ANU quantum',true);
-
+keyIn.addEventListener('input',()=>store('snoracle.key',keyIn.value.trim()));
 async function draw(){
   const k=keyIn.value.trim()||BUILTIN;
-  if(k){
-    try{
-      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
-      const r=await fetch('https://api.quantumnumbers.anu.edu.au?length=2&type=uint16',{headers:{'x-api-key':k},signal:ctl.signal});
-      clearTimeout(to);const j=await r.json();
-      if(j.success&&j.data&&j.data.length===2)return{v:j.data,src:'ANU quantum vacuum',q:true};
-    }catch(e){}
-  }
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch('https://api.quantumnumbers.anu.edu.au?length=2&type=uint16',{headers:{'x-api-key':k},signal:ctl.signal});
+    clearTimeout(to);const j=await r.json();
+    if(j.success&&j.data&&j.data.length===2)return{v:j.data,src:'ANU quantum vacuum',q:true};
+  }catch(e){}
   const a=new Uint16Array(2);crypto.getRandomValues(a);
-  return{v:[a[0],a[1]],src:k?'Local (quantum service unreachable)':'Local randomness',q:false};
+  return{v:[a[0],a[1]],src:'local randomness (quantum lab unreachable)',q:false};
 }
 
-/* ---------- the split ---------- */
+/* the split */
 function resolve(rand){
   const p=wx?wx.p/100:.5,cond=wx?wx.cond:'dry';
   const went=rand.v[0]%2===0,u=rand.v[1]/65536;
   const tier=u<p*.55?'epic':u<p?'solid':'bad';
   const k=went?tier:(tier==='bad'?'dodged':'missed');
-  const o=OUT[k];
-  return{o,k,went,head:pick(o.heads),story:pick(o[cond]),rand,u,p};
+  return{o:OUT[k],k,went,head:pick(OUT[k].heads),story:pick(OUT[k][cond]),rand};
 }
-function render(R){
-  $('tWhen').textContent=T.label==='today'?'tonight':'tomorrow night';
-  $('tMtn').textContent=wx?wx.m.n:'Unknown mountain';
-  const s=$('stamp');s.textContent=R.o.stamp;s.className='stamp '+(R.went?'went':'stayed');
+function paint(R){
+  $('cNum').textContent=R.o.num+(R.went?'':', reversed');
+  $('cName').textContent=R.o.name;
+  $('face').classList.toggle('reversed',!R.went);
+  const n=wx?Math.min(40,Math.round(wx.over*1.2)):6;let f='';
+  for(let i=0;i<n;i++)f+='<circle cx="'+(-110+Math.random()*220).toFixed(1)+'" cy="'+(-140+Math.random()*150).toFixed(1)+'" r="'+(1+Math.random()*1.6).toFixed(1)+'"/>';
+  $('flakes').innerHTML=f;
+  $('bolt').classList.toggle('hidden',R.k!=='bad');
   $('head').textContent=R.head;$('story').textContent=R.story;
-  const hex=R.rand.v.map(n=>n.toString(16).padStart(4,'0').toUpperCase()).join(' ');
-  const rows=[['Good-day odds',Math.round(R.p*100)+'%'],['Branch draw',hex],['You',R.went?'went':'stayed home'],['How it went',Math.round(R.u*100)+' vs '+Math.round(R.p*100)+' line']];
-  if(wx)rows.splice(1,0,['Overnight snow',Math.round(wx.over)+' cm']);
-  const ul=$('stats');ul.innerHTML='';
-  for(const [a,b] of rows){const li=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b;li.append(x,y);ul.append(li)}
-  $('tFoot').textContent='Source: '+R.rand.src+'. In another branch, you did the opposite.';
-  const tk=$('ticket');tk.classList.remove('on');void tk.offsetWidth;tk.classList.add('on');
-  $('copy').hidden=false;$('consult').textContent='Split again';
-  setChip(R.rand.src,R.rand.q);
+  const hex=R.rand.v.map(x=>x.toString(16).padStart(4,'0').toUpperCase()).join(' ');
+  $('src').textContent='Branch '+hex+', drawn from '+R.rand.src+'.';
 }
-let splits=0;
 async function consult(){
-  if(busy)return;busy=true;$('globe').classList.add('shake');
+  if(busy)return;busy=true;
+  const cb=$('cardbtn');
+  if(cb.classList.contains('flipped')){cb.classList.remove('flipped');await new Promise(r=>setTimeout(r,500))}
+  cb.classList.add('shake');$('verdict').classList.add('hidden');
   let i=0;$('hint').textContent=LOAD[0];const iv=setInterval(()=>{$('hint').textContent=LOAD[++i%LOAD.length]},450);
   const [rand]=await Promise.all([draw(),new Promise(r=>setTimeout(r,1600))]);
-  clearInterval(iv);$('globe').classList.remove('shake');busy=false;
-  last=resolve(rand);render(last);splits++;
-  $('hint').textContent=splits===1?'This is your branch for '+T.label+'.':splits<4?'Another universe split. The oracle sighs.':'Just go riding.';
-  setTimeout(()=>$('ticket').scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+  clearInterval(iv);cb.classList.remove('shake');
+  last=resolve(rand);paint(last);
+  cb.classList.add('flipped');splits++;
+  setTimeout(()=>{$('verdict').classList.remove('hidden');$('after').classList.remove('hidden');busy=false;
+    $('hint').textContent=splits===1?(last.went?'Upright. This is your branch.':'Reversed. This is your branch.'):splits<4?'The card was final. The oracle sighs.':'Just go riding.';
+    $('draw').textContent='DRAW AGAIN';
+    $('verdict').scrollIntoView({behavior:'smooth',block:'nearest'})},700);
 }
-$('globe').addEventListener('click',consult);$('consult').addEventListener('click',consult);
+$('cardbtn').addEventListener('click',consult);$('draw').addEventListener('click',consult);
 $('copy').addEventListener('click',async()=>{
   if(!last)return;
-  const w=wx?'\n'+wx.m.n+': '+Math.round(wx.over)+' cm overnight, freezing level '+(Math.round(wx.fl/50)*50)+' m, odds '+wx.p+'%':'';
-  const txt="The Sn'Oracle, "+T.nice+w+'\n'+last.o.stamp+'. '+last.head+'\n'+last.story;
-  try{await navigator.clipboard.writeText(txt);toast('Copied. Send it.')}catch(e){toast('Copy blocked by the browser')}
+  const w=wx?'\n'+wx.m.n+': '+Math.round(wx.over)+' cm overnight, odds '+wx.p+'%':'';
+  const txt="The Sn'Oracle, "+T.nice+w+'\nI drew '+last.o.num+', '+last.o.name+(last.went?'':' (reversed)')+'.\n'+last.head+' '+last.story;
+  try{await navigator.clipboard.writeText(txt);toast('Copied. Send it, then go.')}catch(e){toast('Copy blocked by the browser')}
 });
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
-
-/* ---------- snow ---------- */
-let f='';for(let n=0;n<26;n++)f+='<circle class="flake" cx="'+(30+Math.random()*240).toFixed(1)+'" cy="'+(20+Math.random()*120).toFixed(1)+'" r="'+(1+Math.random()*2.2).toFixed(1)+'" style="animation-delay:-'+(Math.random()*4).toFixed(2)+'s"/>';
-$('flakes').innerHTML=f;
-const cv=$('snow'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let W,H,parts=[];
-function size(){const d=devicePixelRatio;W=cv.width=innerWidth*d;H=cv.height=innerHeight*d;parts=Array.from({length:calm?40:90},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*2+.6)*d,v:(Math.random()*.6+.3)*d,s:Math.random()*6}))}
-function tick(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.75)';
-  for(const p of parts){if(!calm){p.y+=p.v*(busy?4:1);p.s+=.01;p.x+=Math.sin(p.s)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
-  if(!calm)requestAnimationFrame(tick)}
-addEventListener('resize',()=>{size();if(calm)tick()});size();tick();
-loadWx();
 }
 </script>
 </body>
