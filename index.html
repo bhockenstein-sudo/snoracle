@@ -208,7 +208,7 @@ details input{width:100%;min-height:44px;border-radius:10px;border:1px solid var
             <path d="M-34 -36 Q0 -58 34 -36 Q0 -14 -34 -36Z" fill="#efe6d2" stroke="#1a1030" stroke-width="1.6"/>
             <circle cy="-36" r="10" fill="#ff2bd6"/><circle cy="-36" r="4" fill="#1a1030"/>
             <g id="flakes" fill="#1a1030"></g>
-            <path id="bolt" class="hidden" d="M64 -120 L44 -76 L58 -74 L36 -30" fill="none" stroke="#ff7a00" stroke-width="3" stroke-linejoin="round"/>
+            <g id="glyph"></g>
             <path d="M-118 148 L-118 104 L-66 46 L-38 76 L0 18 L44 86 L68 60 L118 116 L118 148Z" fill="#1a1030"/>
             <path d="M0 18 L-12 38 L-4 34 L2 44 L10 34 L16 38Z" fill="#efe6d2"/>
             <path d="M-66 46 L-75 62 L-68 59 L-62 66 L-57 59Z" fill="#efe6d2"/>
@@ -255,35 +255,74 @@ const MTNS=[
 ];
 const BUILTIN='r1z1idSK5TZeSvJT7OCm4Tw81Nmx2WG6BgMwKCsj';
 
-/* cards: went = upright, stayed home = reversed */
-const OUT={
- epic:{went:1,num:'XVII',name:'The Powder Day',heads:['You went, and it was unreal.','You went. Best day of the season.'],
-  pow:['Knee deep by first chair. You were yelling by the second run and nobody ate lunch.','Every turn sounded like tearing paper. You lapped the same tree run until your legs quit.'],
-  some:['A light refill on a firm base, and it skied twice as deep as it looked. Empty lines all morning.','Just enough new snow to hide everything. You found stashes in the trees until two.'],
-  dry:['No new snow, so nobody came. Fast corduroy, sun on the peaks and no lift line until noon.','Hero groomers and a bluebird sky. You carved until your thighs filed a complaint.'],
-  wet:['It stayed snow up top while the parking lot got rain. You had the alpine to yourselves.','Everyone else saw the rain and stayed home. Up high it was soft, quiet and yours.']},
- solid:{went:1,num:'VIII',name:'The Good Enough',heads:['You went. It was good.','You went. Better than work.'],
-  pow:['Deep, but flat light made it a guessing game. Still a fistful of great turns.','Plenty of snow and plenty of people. You got your share before it tracked out.'],
-  some:['A few soft runs early, firm by eleven. Burger, two more laps, home happy.','Decent refresh. Nothing legendary, everything worth it.'],
-  dry:['Groomers were fast and the lines were short. Three hours of carving and a burger.','Firm but fun. You worked on switch and only fell twice.'],
-  wet:['Damp up top, soggy below. A few honest runs before the gloves gave out.','Heavy snow, wet chairlift, good company. Called it at one.']},
- bad:{went:1,num:'XVI',name:'The Ice',heads:['You went. It was rough.','You went. Character building.'],
-  pow:['Deep snow, but the upper lifts stayed on wind hold. You rode the same chair eleven times and laughed the whole way.','Powder under a fog so thick you rode by memory. Still beat answering emails.'],
-  some:['Wind scoured the new snow down to ice by ten. The breakfast sandwich was excellent.','The refresh blew into the next valley. You skated a lot and talked a lot.'],
-  dry:['Boilerplate. The sound of edges on ice followed you all day. You lasted until 11:40 and still had fun.','Hockey rink conditions with a view. The view was nice. So was the company.'],
-  wet:['Rain to the summit. Soaked by run three, laughing by run four. Your gloves will be wet until Tuesday.','Sleet, then rain, then more rain. You left at noon with a story.']},
- missed:{went:0,num:'XVIII',name:'The Missed Day',heads:['You stayed home. Big mistake.','You stayed home. Everybody else had a day.'],
-  pow:['By 9:30 your phone was full of face shots from people you know. You were refreshing a weather app.','Your buddy went alone. He will not stop talking about it. Ever.'],
-  some:['It skied deeper than the number said. You found out from a video while doing laundry.','A quiet refill and empty lifts. You checked the webcam every twenty minutes.'],
-  dry:['It cleared at ten. Bluebird, empty and fast. You were reorganizing a drawer.','Perfect corduroy, no line. Everyone who went is insufferable now.'],
-  wet:['The rain stopped at nine and it was snow above the mid station. You heard about it later.','The forecast scared everyone off, except the people who had the best day of the month.']},
- dodged:{went:0,num:'IV',name:'The Couch',heads:['You stayed home. Fair call.','You stayed home. The couch was right, this once.'],
-  pow:['Deep, but wind closed the upper mountain by nine. You had a long coffee. Next time, go anyway.','Lots of snow, zero visibility. You chose the couch. The couch will not remember this day.'],
-  some:['The new snow blew away before the lifts opened. You stayed warm and still feel slightly guilty.','Thin refresh over ice. Your knees thank you. Your friends do not.'],
-  dry:['Rock-hard and windy. You did errands and felt very wise, then a little bored.','Ice rink with a lift. The couch won. Do not get used to it.'],
-  wet:['Freezing rain and a lift stuck for forty minutes. You were dry and smug all day.','Rain to the summit. You missed nothing but a wet car and a good laugh.']}
+/* The deck: 22 Major Arcana of the mountain. Went = upright, stayed home = reversed.
+   out: epic | solid | bad | missed | dodged.  conds: which conditions it can appear in (null = any). */
+const DECK=[
+ {num:'0',name:'The Fool',out:'epic',conds:null,g:'star',head:'You went, and it was unreal.',
+  s:['You almost stayed in bed. You did not. First chair, a loud whoop, and no plan for the rest of the day.','You jumped before you checked anything. Best decision of the week.']},
+ {num:'I',name:'The Magician',out:'solid',conds:null,g:'star',head:'You went. You made it work.',
+  s:['Nothing about the forecast said go. You found the one good aspect on the whole mountain and lapped it.','Out of thin conditions you conjured a great morning. Your buddy is still asking how.']},
+ {num:'II',name:'The High Priestess',out:'missed',conds:null,g:'moon',head:'You stayed home. You knew.',
+  s:['Something in you said go. You read three more forecasts instead. It was good. You knew it would be.','Your gut was right and your weather apps were loud. The apps won. You lost.']},
+ {num:'III',name:'The Empress',out:'epic',conds:['pow','some'],g:'flakes',head:'You went, and the mountain was generous.',
+  s:['Soft everywhere. Every run had another stash at the bottom of it. Nobody spoke on the chair.','The snow kept giving all morning. You stopped counting runs around eleven.']},
+ {num:'IV',name:'The Couch',out:'dodged',conds:null,g:'couch',head:'You stayed home. Fair call, this once.',
+  s:['The couch held you firmly and you allowed it. Next time, go anyway.','You chose the couch. The couch will not remember this day. Your friends will.']},
+ {num:'V',name:'The Groomer',out:'solid',conds:['dry','some'],g:'lines',head:'You went. Corduroy was the gospel.',
+  s:['Fresh grooming at open and not a soul on it. You carved arcs until your thighs filed a complaint.','You followed the rules, stayed on piste and had an excellent, honest day.']},
+ {num:'VI',name:'The Chairlift',out:'epic',conds:null,g:'chair',head:'You went, and it was all about the crew.',
+  s:['The best part was the chair rides. Laughing so hard you missed the unload twice.','Turns were good. The company was better. You will talk about this one for years.']},
+ {num:'VII',name:'The Carpool',out:'solid',conds:null,g:'car',head:'You went. The drive alone was worth it.',
+  s:['Coffee, terrible music, a full car. The skiing was fine. The road trip was the point.','Someone brought muffins. Someone forgot their gloves. A good day was had by all.']},
+ {num:'VIII',name:'Strength',out:'bad',conds:null,g:'bolt',head:'You went. It was rough, and you rode it anyway.',
+  s:['Your legs were jelly by eleven and you did four more laps. Tomorrow you will walk funny.','It was not easy. You did not complain once. Okay, twice.']},
+ {num:'IX',name:'The Hermit',out:'missed',conds:null,g:'phone',head:'You stayed home. Alone with your apps.',
+  s:['You spent the morning cross-checking models by lamplight. Your friends spent it riding.','You withdrew to study the snow stake cam. It said yes. You did not hear it.']},
+ {num:'X',name:'The Wheel',out:'solid',conds:null,g:'wheel',head:'You went. It came round in your favour.',
+  s:['Rough start, good finish. The clouds lifted right as you were about to leave.','Some runs bad, some great. On balance, a day you are glad you had.']},
+ {num:'XI',name:'The Fair Call',out:'dodged',conds:['wet','dry'],g:'rain',head:'You stayed home. Justice was served.',
+  s:['Rain to the summit and a lift stuck for forty minutes. You were dry and smug all day.','Rock-hard and windy. You did errands and felt very wise, then a little bored.']},
+ {num:'XII',name:'The Wind Hold',out:'bad',conds:null,g:'wind',head:'You went. You hung there a while.',
+  s:['The chair stopped for twenty minutes in a crosswind. You learned a lot about each other.','Upper lifts on wind hold all day. You rode the same chair eleven times and laughed about it.']},
+ {num:'XIII',name:'The Rain',out:'bad',conds:['wet','some','dry'],g:'rain',head:'You went. The season changed, briefly.',
+  s:['Rain to the summit. Soaked by run three, laughing by run four. Your gloves will be wet until Tuesday.','Sleet, then rain, then more rain. You left at noon with a story.']},
+ {num:'XIV',name:'The Refresh',out:'solid',conds:['some','pow'],g:'flakes',head:'You went. A little new snow, a lot of joy.',
+  s:['A light refill over a firm base. It skied twice as deep as it looked.','Just enough new snow to hide everything. A few soft runs, then a burger.']},
+ {num:'XV',name:'The Group Chat',out:'missed',conds:null,g:'phone',head:'You stayed home. The chat had you.',
+  s:['Forty minutes debating the freezing level with five people. Three of them went. You did not.','You polled the chat. The poll closed at noon. Everyone who voted yes was already on the mountain.']},
+ {num:'XVI',name:'The Ice',out:'bad',conds:['dry','some','wet'],g:'bolt',head:'You went. It was a lot of ice.',
+  s:['Boilerplate. The sound of edges on ice followed you all day. You lasted until 11:40 and still had fun.','Wind scoured everything down to ice by ten. The breakfast sandwich was excellent.']},
+ {num:'XVII',name:'The Powder Day',out:'epic',conds:['pow','some'],g:'flakes',head:'You went, and it was unreal.',
+  s:['Knee deep by first chair. You were yelling by the second run and nobody ate lunch.','Every turn sounded like tearing paper. You lapped the same tree run until your legs quit.']},
+ {num:'XVIII',name:'The Missed Day',out:'missed',conds:null,g:'moon',head:'You stayed home. Everybody else had a day.',
+  s:['It cleared at ten. Bluebird, empty and fast. You were reorganizing a drawer.','The forecast scared everyone off, except the people who had the best day of the month.']},
+ {num:'XIX',name:'The Bluebird',out:'epic',conds:['dry','some','wet'],g:'sun',head:'You went, and the sky opened.',
+  s:['Hero groomers and not a cloud in the sky. Sunscreen and grins all day.','Everyone else trusted the forecast. You got the sun, the views and an empty mountain.']},
+ {num:'XX',name:'The Face Shots',out:'missed',conds:['pow','some'],g:'phone',head:'You stayed home. Judgement arrived by video.',
+  s:['By 9:30 your phone was full of face shots from people you know. You were refreshing a weather app.','Your buddy went alone. He will not stop talking about it. Ever.']},
+ {num:'XXI',name:'The Whole Mountain',out:'epic',conds:null,g:'sun',head:'You went, and it all came together.',
+  s:['Every lift open, every run good, every friend there. A complete day. Nothing missing.','First chair to last chair. The whole mountain, top to bottom, all yours.']}
+];
+/* small ink symbols drawn into the card's upper right corner */
+const GLYPH={
+ sun:'<g transform="translate(78,-112)"><circle r="12" fill="#ff7a00" stroke="#1a1030" stroke-width="1.2"/><g stroke="#1a1030" stroke-width="1.4"><line y1="-17" y2="-23"/><line y1="17" y2="23"/><line x1="-17" x2="-23"/><line x1="17" x2="23"/><line x1="12" y1="-12" x2="16" y2="-16"/><line x1="-12" y1="12" x2="-16" y2="16"/><line x1="-12" y1="-12" x2="-16" y2="-16"/><line x1="12" y1="12" x2="16" y2="16"/></g></g>',
+ moon:'<path d="M80 -128 a15 15 0 1 0 11 24 a11 11 0 1 1 -11 -24z" fill="#1a1030"/>',
+ star:'<path transform="translate(80,-112)" d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 7 L-9 13 L-6 3 L-14 -4 L-4 -4Z" fill="#ff7a00" stroke="#1a1030" stroke-width="1.2"/>',
+ bolt:'<path d="M84 -134 L68 -104 L80 -102 L62 -72" fill="none" stroke="#ff7a00" stroke-width="3" stroke-linejoin="round"/>',
+ wind:'<g fill="none" stroke="#1a1030" stroke-width="1.6" stroke-linecap="round"><path d="M56 -122 h28 a6 6 0 1 0 -6 -6"/><path d="M50 -110 h40 a6 6 0 1 1 -6 6"/><path d="M60 -98 h20"/></g>',
+ rain:'<g transform="translate(76,-118)"><path d="M-16 4 a9 9 0 0 1 4 -14 a10 10 0 0 1 19 2 a7 7 0 0 1 9 12z" fill="#efe6d2" stroke="#1a1030" stroke-width="1.3"/><g stroke="#3a3bff" stroke-width="1.6" stroke-linecap="round"><line x1="-10" y1="10" x2="-13" y2="18"/><line x1="-1" y1="10" x2="-4" y2="18"/><line x1="8" y1="10" x2="5" y2="18"/></g></g>',
+ chair:'<g transform="translate(76,-118)" fill="none" stroke="#1a1030" stroke-width="1.5" stroke-linecap="round"><line x1="-30" y1="-12" x2="30" y2="-18"/><line x1="0" y1="-15" x2="0" y2="2"/><path d="M-12 2 h24 v10 h-24z" fill="#ff2bd6"/><path d="M-12 12 v6 M12 12 v6"/></g>',
+ car:'<g transform="translate(74,-116)" stroke="#1a1030" stroke-width="1.4"><path d="M-18 4 v-6 l6 -8 h18 l6 8 h4 v6z" fill="#efe6d2"/><rect x="-14" y="-18" width="26" height="4" fill="#ff2bd6"/><circle cx="-10" cy="6" r="4" fill="#1a1030"/><circle cx="10" cy="6" r="4" fill="#1a1030"/></g>',
+ couch:'<g transform="translate(74,-114)" stroke="#1a1030" stroke-width="1.4" stroke-linejoin="round"><path d="M-20 -8 h40 v8 h-40z" fill="#ff2bd6"/><path d="M-24 -4 h6 v12 h-6z M18 -4 h6 v12 h-6z M-18 0 h36 v8 h-36z" fill="#efe6d2"/><path d="M-22 8 v4 M22 8 v4"/></g>',
+ phone:'<g transform="translate(78,-114)"><rect x="-10" y="-17" width="20" height="34" rx="4" fill="#efe6d2" stroke="#1a1030" stroke-width="1.4"/><circle cx="9" cy="-15" r="7" fill="#ff2bd6"/><text x="9" y="-12" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="700" fill="#efe6d2">99</text></g>',
+ lines:'<g stroke="#1a1030" stroke-width="1.2" opacity=".7"><line x1="50" y1="-128" x2="100" y2="-108"/><line x1="50" y1="-120" x2="100" y2="-100"/><line x1="50" y1="-112" x2="100" y2="-92"/><line x1="50" y1="-104" x2="100" y2="-84"/></g>',
+ wheel:'<g transform="translate(78,-112)" fill="none" stroke="#1a1030" stroke-width="1.4"><circle r="15"/><line y1="-15" y2="15"/><line x1="-15" x2="15"/><line x1="-10.6" y1="-10.6" x2="10.6" y2="10.6"/><line x1="-10.6" y1="10.6" x2="10.6" y2="-10.6"/><circle r="4" fill="#ff2bd6"/></g>',
+ flakes:''
 };
 const LOAD=['Reading the freezing level','Ignoring the group chat','Measuring vacuum fluctuations','Splitting the universe','Shuffling the deck'];
+function seen(){try{return JSON.parse(localStorage.getItem('snoracle.seen')||'[]')}catch(e){return[]}}
+function markSeen(n){const s=seen();if(!s.includes(n)){s.push(n);try{localStorage.setItem('snoracle.seen',JSON.stringify(s))}catch(e){}}return s.length}
+
 
 let wx=null,last=null,busy=false,splits=0;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -369,19 +408,24 @@ function resolve(rand){
   const went=rand.v[0]%2===0,u=rand.v[1]/65536;
   const tier=u<p*.55?'epic':u<p?'solid':'bad';
   const k=went?tier:(tier==='bad'?'dodged':'missed');
-  return{o:OUT[k],k,went,head:pick(OUT[k].heads),story:pick(OUT[k][cond]),rand};
+  let pool=DECK.filter(c=>c.out===k&&(!c.conds||c.conds.includes(cond)));
+  if(!pool.length)pool=DECK.filter(c=>c.out===k);
+  const card=pool[(rand.v[0]>>1)%pool.length];
+  return{c:card,k,went,story:card.s[(rand.v[1]>>3)%card.s.length],rand};
 }
 function paint(R){
-  $('cNum').textContent=R.o.num+(R.went?'':', reversed');
-  $('cName').textContent=R.o.name;
+  $('cNum').textContent=R.c.num+(R.went?'':', reversed');
+  $('cName').textContent=R.c.name;
   $('face').classList.toggle('reversed',!R.went);
-  const n=wx?Math.min(40,Math.round(wx.over*1.2)):6;let f='';
+  const heavy=R.c.g==='flakes';
+  const n=wx?Math.min(40,Math.round(wx.over*1.2))+(heavy?14:0):(heavy?20:6);let f='';
   for(let i=0;i<n;i++)f+='<circle cx="'+(-110+Math.random()*220).toFixed(1)+'" cy="'+(-140+Math.random()*150).toFixed(1)+'" r="'+(1+Math.random()*1.6).toFixed(1)+'"/>';
   $('flakes').innerHTML=f;
-  $('bolt').classList.toggle('hidden',R.k!=='bad');
-  $('head').textContent=R.head;$('story').textContent=R.story;
+  $('glyph').innerHTML=GLYPH[R.c.g]||'';
+  $('head').textContent=R.c.head;$('story').textContent=R.story;
   const hex=R.rand.v.map(x=>x.toString(16).padStart(4,'0').toUpperCase()).join(' ');
-  $('src').textContent='Branch '+hex+', drawn from '+R.rand.src+'.';
+  const count=markSeen(R.c.num);
+  $('src').textContent='Branch '+hex+', drawn from '+R.rand.src+'. You have found '+count+' of 22 cards.';
 }
 async function consult(){
   if(busy)return;busy=true;
@@ -402,7 +446,7 @@ $('cardbtn').addEventListener('click',consult);$('draw').addEventListener('click
 $('copy').addEventListener('click',async()=>{
   if(!last)return;
   const w=wx?'\n'+wx.m.n+': '+Math.round(wx.over)+' cm overnight, odds '+wx.p+'%':'';
-  const txt="The Sn'Oracle, "+T.nice+w+'\nI drew '+last.o.num+', '+last.o.name+(last.went?'':' (reversed)')+'.\n'+last.head+' '+last.story;
+  const txt="The Sn'Oracle, "+T.nice+w+'\nI drew '+last.c.num+', '+last.c.name+(last.went?'':' (reversed)')+'.\n'+last.c.head+' '+last.story;
   try{await navigator.clipboard.writeText(txt);toast('Copied. Send it, then go.')}catch(e){toast('Copy blocked by the browser')}
 });
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
