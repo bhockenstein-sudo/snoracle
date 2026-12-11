@@ -307,10 +307,10 @@ function showStep(n){step=n;document.querySelectorAll('.step').forEach(s=>s.clas
   [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=n));$('skip').classList.toggle('hidden',n===2);
   document.querySelectorAll('#bgHex polygon').forEach((p,i)=>p.setAttribute('transform','rotate('+(30+n*20+i*10)+') scale('+(3.4-i*.55)+')'))}
 document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>showStep(step+1)));
-function enterApp(){store('snoracle.onb','1');$('onb').classList.add('hidden');$('app').classList.remove('hidden');window.scrollTo(0,0);loadWx()}
+function enterApp(){$('onb').classList.add('hidden');$('app').classList.remove('hidden');window.scrollTo(0,0);loadWx()}
 $('skip').addEventListener('click',enterApp);$('finish').addEventListener('click',enterApp);
 $('replay').addEventListener('click',()=>{$('app').classList.add('hidden');$('onb').classList.remove('hidden');showStep(0);window.scrollTo(0,0)});
-if(store('snoracle.onb')){$('app').classList.remove('hidden');loadWx()}else{$('onb').classList.remove('hidden');showStep(0)}
+$('onb').classList.remove('hidden');showStep(0);
 
 /* weather */
 async function loadWx(){
